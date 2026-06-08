@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoBin - Premium Dashboard</title>
+    
+    <!-- 1. EXTERNAL RESOURCES -->
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for the menu icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 2. CSS STYLES (Make things look beautiful) -->
+    <style>
+        /* Define our custom colors as variables so we can reuse them easily */
+        :root {
+            --accent: #00f2fe;        /* Neon blue accent color */
+            --accent-glow: 0 0 15px rgba(0, 242, 254, 0.4); /* Glow effect */
+            --bg-color: #0b0f19;      /* Dark background */
+            --glass-bg: rgba(20, 25, 40, 0.7); /* See-through glass background */
+            --glass-border: rgba(255, 255, 255, 0.08); /* Faint border */
+            --text-main: #f8fafc;     /* White text */
+            --text-muted: #94a3b8;    /* Grey text */
+            --danger: #ff4757;        /* Red for delete buttons */
+            --success: #2ed573;       /* Green for success */
+        }
+
+        /* The main body of the webpage */
+        body {
+            font-family: 'Outfit', sans-serif;
+            /* Animated Dark Gradient Background */
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #0b0f19);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite; /* Makes the background move slowly */
+            margin: 0;
+            height: 100vh;
+            display: flex; /* Aligns sidebar and main content side-by-side */
+            color: var(--text-main);
+            overflow: hidden; /* Prevents the whole page from scrolling */
+        }
+
+        /* Animation Keyframes for the moving background */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Custom styling for the scrollbar to match the dark theme */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* The Sidebar Menu on the left */
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 20, 35, 0.6);
+            backdrop-filter: blur(25px); /* Creates the frosted glass effect */
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+            z-index: 10;
+        }
+
+        /* The Logo / Brand name */
+        .brand {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            color: #fff;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-shadow: var(--accent-glow);
+        }
+        .brand i { color: var(--accent); }
+
+        /* Individual buttons in the sidebar */
+        .menu-item {
+            padding: 1.2rem 2rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-muted);
+            border-left: 4px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* What happens when you hover your mouse over a menu item */
+        .menu-item:hover {
+            color: #fff;
+            background: linear-gradient(90deg, rgba(0, 242, 254, 0.1) 0%, transparent 100%);
+            border-left: 4px solid var(--accent);
+            padding-left: 2.5rem; /* Moves the text slightly to the right */
+        }
+
+        /* Icons inside the menu */
+        .menu-item i {
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+            width: 25px;
+            text-align: center;
+        }
+
+        /* Make icons pop out on hover */
+        .menu-item:hover i {
+            transform: scale(1.2);
+            color: var(--accent);
+            text-shadow: var(--accent-glow);
+        }
+
+        /* The right side of the screen where the data appears */
+        .main-content {
+            flex: 1;
+            padding: 3rem 4rem;
+            overflow-y: auto; /* Allows scrolling inside this area */
+            position: relative;
+        }
+
+        /* Floating glass cards to hold our content */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            margin-bottom: 2rem;
+            transform: translateY(0);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        /* Hover effect for the cards */
+        .card:hover {
+            transform: translateY(-5px); /* Lift the card up slightly */
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0,242,254,0.1);
+        }
+
+        /* Text styling */
+        h1 { margin-top: 0; font-size: 2.8rem; font-weight: 700; letter-spacing: -1px; }
+        h1 span { color: var(--accent); text-shadow: var(--accent-glow); }
+        p.subtitle { font-size: 1.1rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* The "Loading..." spinner */
+        .loading-container {
+            display: none; /* Hidden by default */
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* HTML Table styles for our database results */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--glass-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td { padding: 1.2rem 1.5rem; }
+
+        th {
+            background: rgba(255,255,255,0.05);
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        td {
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        /* Table Row Animation - Makes rows slide in one by one */
+        tbody tr {
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease-out forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 242, 254, 0.05);
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Large glowing background orb for extra beauty */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0,242,254,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Forms & Buttons for the CRUD operations */
+        .btn {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid var(--glass-border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Outfit';
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+        .btn-update { background: rgba(0, 242, 254, 0.2); border-color: var(--accent); color: var(--accent); }
+        .btn-update:hover { background: rgba(0, 242, 254, 0.4); box-shadow: var(--accent-glow); }
+        .btn-delete { background: rgba(255, 71, 87, 0.2); border-color: var(--danger); color: var(--danger); }
+        .btn-delete:hover { background: rgba(255, 71, 87, 0.4); box-shadow: 0 0 15px rgba(255, 71, 87, 0.4); }
+        
+        .form-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 2rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+        input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            font-family: 'Outfit';
+            outline: none;
+            flex: 1;
+            transition: all 0.3s;
+        }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(0,242,254,0.2); }
+        ::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; } /* Makes calendar icon white */
+    </style>
+</head>
+<body>
+    
+    <!-- 3. THE SIDEBAR MENU (HTML Structure) -->
+    <!-- 'onclick="loadData()"' calls our JavaScript function when clicked -->
+    <div class="sidebar">
+        <div class="brand"><i class="fa-solid fa-leaf"></i> EcoBin</div>
+        <div class="menu-item" onclick="loadData('bins', 'All Smart Bins (Read & Update)', 'fa-trash-can')">
+            <i class="fa-solid fa-trash-can"></i> View All Bins
+        </div>
+        <div class="menu-item" onclick="loadData('drivers', 'Manage Drivers (Create, Read, Delete)', 'fa-id-card')">
+            <i class="fa-solid fa-id-card"></i> Manage Drivers
+        </div>
+        <div class="menu-item" onclick="loadData('join', 'Bins & Zones Mapping', 'fa-map-location-dot')">
+            <i class="fa-solid fa-map-location-dot"></i> Bins & Zones (Join)
+        </div>
+        <div class="menu-item" onclick="loadData('subquery', 'Downtown Sector Bins', 'fa-city')">
+            <i class="fa-solid fa-city"></i> Downtown (Subquery)
+        </div>
+        <div class="menu-item" onclick="loadData('aggregate', 'Waste Analytics', 'fa-chart-pie')">
+            <i class="fa-solid fa-chart-pie"></i> Type Stats (Aggregate)
+        </div>
+    </div>
+    
+    <!-- 4. THE MAIN CONTENT AREA -->
+    <div class="main-content">
+        <div class="bg-glow"></div>
+        
+        <!-- Welcome Card -->
+        <div class="card" style="z-index: 1; position: relative;">
+            <h1>EcoBin <span>Dashboard</span></h1>
+            <p class="subtitle">A premium, real-time database management interface. Execute full CRUD operations and SQL queries directly on the SQLite database.</p>
+        </div>
+        
+        <!-- Results Card (Hidden until you click a menu item) -->
+        <div class="card" id="results-card" style="display: none; z-index: 1; position: relative;">
+            
+            <!-- Dynamic Title based on what you clicked -->
+            <h2 id="query-title" style="display:flex; align-items:center; gap:10px; margin-top:0; margin-bottom:1.5rem;">
+                <i id="query-icon" class="fa-solid fa-database" style="color:var(--accent);"></i> 
+                <span id="query-title-text">Results</span>
+            </h2>
+            
+            <!-- ADD DRIVER FORM (Only shows when you click "Manage Drivers") -->
+            <div id="driver-form" style="display: none;">
+                <div class="form-group">
+                    <input type="text" id="df-first" placeholder="First Name" required>
+                    <input type="text" id="df-last" placeholder="Last Name" required>
+                    <input type="date" id="df-date" required>
+                    <button class="btn btn-update" onclick="addDriver()"><i class="fa-solid fa-plus"></i> Add Driver</button>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-container" id="loading">
+                <div class="spinner"></div>
+                <div style="color: var(--accent); letter-spacing: 2px; font-size: 0.9rem; margin-top:1rem;">EXECUTING SQL...</div>
+            </div>
+            
+            <!-- This is where our javascript will insert the HTML Table -->
+            <div id="table-container" class="table-wrapper" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- 5. JAVASCRIPT LOGIC -->
+    <script>
+        // Keeps track of which tab we are currently looking at
+        let currentType = '';
+
+        // This function fetches data from the Python server and builds a table
+        async function loadData(type, title, iconClass) {
+            currentType = type;
+            
+            // Show the results card and update the title/icon
+            document.getElementById('results-card').style.display = 'block';
+            document.getElementById('query-title-text').innerText = title;
+            document.getElementById('query-icon').className = 'fa-solid ' + iconClass;
+            
+            // Only show the Add Driver form if we are on the 'drivers' tab
+            document.getElementById('driver-form').style.display = (type === 'drivers') ? 'block' : 'none';
+
+            // Show loading spinner, hide the old table
+            const loading = document.getElementById('loading');
+            const tableContainer = document.getElementById('table-container');
+            loading.style.display = 'block';
+            tableContainer.style.display = 'none';
+            tableContainer.innerHTML = '';
+
+            try {
+                // Wait 0.3 seconds artificially to show the cool loading animation
+                await new Promise(r => setTimeout(r, 300)); 
+                
+                // --- READ OPERATION ---
+                // Ask Python for the data (e.g. GET /api/query?type=bins)
+                const response = await fetch('/api/query?type=' + type);
+                const data = await response.json(); // Convert response to JSON
+                
+                // Start building an HTML string for our table
+                let tableHtml = '<table><thead><tr>';
+                
+                // Add the Column Headers (e.g., Bin_ID, Waste_Type)
+                data.columns.forEach(col => {
+                    tableHtml += `<th>${col.replace(/_/g, ' ')}</th>`; // Replace underscores with spaces
+                });
+                
+                // If we are looking at Bins or Drivers, add an extra column for Buttons
+                if(type === 'bins' || type === 'drivers') {
+                    tableHtml += `<th>ACTIONS</th>`;
+                }
+                
+                tableHtml += '</tr></thead><tbody>';
+                
+                // Loop through every single row of data from the database
+                data.rows.forEach((row, index) => {
+                    // Start a new table row, with a slight delay for the sliding animation
+                    tableHtml += `<tr style="animation-delay: ${index * 0.05}s">`;
+                    
+                    // Loop through every single value in that row
+                    row.forEach((val, colIndex) => {
+                        // Highlight numbers in bright blue
+                        let formattedVal = typeof val === 'number' ? `<span style="color:#00f2fe; font-weight:600">${val}</span>` : val;
+                        
+                        // Special logic: If this is the 'Fill Level' column and it's over 80%, make it RED and add a warning sign
+                        if(data.columns[colIndex] === 'Current_Fill_Level' && val > 80) {
+                            formattedVal = `<span style="color:var(--danger); font-weight:700">${val}% ⚠️</span>`;
+                        } else if(data.columns[colIndex] === 'Current_Fill_Level') {
+                            formattedVal += '%'; // Add percentage sign to normal fill levels
+                        }
+                        
+                        // Add the value to the table cell
+                        tableHtml += `<td>${formattedVal}</td>`;
+                    });
+                    
+                    // --- UPDATE OPERATION BUTTON ---
+                    // Add an "Empty Bin" button to the end of the row
+                    if(type === 'bins') {
+                        tableHtml += `<td><button class="btn btn-update" onclick="emptyBin(${row[0]})"><i class="fa-solid fa-truck"></i> Empty Bin</button></td>`;
+                    } 
+                    // --- DELETE OPERATION BUTTON ---
+                    // Add a "Delete" button to the end of the row
+                    else if(type === 'drivers') {
+                        tableHtml += `<td><button class="btn btn-delete" onclick="deleteDriver(${row[0]})"><i class="fa-solid fa-trash"></i> Delete</button></td>`;
+                    }
+                    
+                    tableHtml += '</tr>';
+                });
+                
+                tableHtml += '</tbody></table>';
+                
+                // Inject our built HTML into the webpage
+                tableContainer.innerHTML = tableHtml;
+                tableContainer.style.display = 'block';
+                
+            } catch (error) {
+                // If Python is turned off or crashes, show an error message
+                tableContainer.innerHTML = `<div style="padding: 2rem; color:#ff4757; text-align:center;"><i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; margin-bottom:1rem;"></i><br>Connection Error. Make sure the Python server is running!</div>`;
+                tableContainer.style.display = 'block';
+            } finally {
+                // Hide the loading spinner
+                loading.style.display = 'none';
+            }
+        }
+
+        // --- UPDATE OPERATION FUNCTION ---
+        // Runs when you click "Empty Bin"
+        async function emptyBin(binId) {
+            // Send a POST request to Python to update the database
+            await fetch('/api/empty_bin', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({id: binId})
+            });
+            // Refresh the table so we can see the fill level drop to 0
+            loadData('bins', 'All Smart Bins (Read & Update)', 'fa-trash-can');
+        }
+
+        // --- DELETE OPERATION FUNCTION ---
+        // Runs when you click "Delete" next to a driver
+        async function deleteDriver(driverId) {
+            // Ask for confirmation first so we don't accidentally delete someone
+            if(confirm('Are you sure you want to delete this driver?')) {
+                // Send a POST request to Python
+                await fetch('/api/delete_driver', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({id: driverId})
+                });
+                // Refresh the table
+                loadData('drivers', 'Manage Drivers (Create, Read, Delete)', 'fa-id-card');
+            }
+        }
+
+        // --- CREATE OPERATION FUNCTION ---
+        // Runs when you fill the form and click "Add Driver"
+        async function addDriver() {
+            // Grab the values typed into the text boxes
+            const first = document.getElementById('df-first').value;
+            const last = document.getElementById('df-last').value;
+            const date = document.getElementById('df-date').value;
+            
+            // Stop if any fields are empty
+            if(!first || !last || !date) { alert("Please fill all fields!"); return; }
+
+            // Send a POST request to Python with the new driver data
+            await fetch('/api/add_driver', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({firstName: first, lastName: last, hireDate: date})
+            });
+            
+            // Clear the text boxes so they are empty again
+            document.getElementById('df-first').value = '';
+            document.getElementById('df-last').value = '';
+            document.getElementById('df-date').value = '';
+            
+            // Refresh the table so we can see the new driver
+            loadData('drivers', 'Manage Drivers (Create, Read, Delete)', 'fa-id-card');
+        }
+    </script>
+</body>
+</html>
